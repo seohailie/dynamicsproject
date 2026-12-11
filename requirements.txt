@@ -1,0 +1,9 @@
+numpy>=2.0
+scipy
+sympy
+matplotlib>=3.8
+trimesh
+imageio
+imageio-ffmpeg
+pillow
+cadquery
