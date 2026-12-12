@@ -1,15 +1,14 @@
-# Slider-Crank Mechanism: Rigid-Body Dynamics of a Single-Cylinder Engine
+# Slider-Crank Mechanism: Rigid-Body Dynamics of a SolidWorks Model
 
-Dynamics project (option in place of Quiz 2). The system is a single-cylinder
-**slider-crank**: the crankshaft, connecting rod, and piston found in almost every
-piston engine, compressor, and pump.
+Dynamics project (option in place of Quiz 2). The system is a **slider-crank**: a crank
+turned by a motor, a connecting rod, and a slider that moves along a straight rail. It is
+the same linkage that sits inside piston engines, compressors and pumps.
 
-![Animation of the slider-crank driven by the CAD meshes](results/slider_crank.gif)
+![Real-time animation of the slider-crank, driven by the SolidWorks parts](results/slider_crank.gif)
 
-*One crank revolution at 3000 rpm, played in slow motion (a real revolution takes
-20 ms; the loop above lasts 4.5 s, about 225x slower). Left: the actual CAD
-parts moving according to the computed kinematics. Top right: frames N, C, R and the
-velocities of points A, G, B. Bottom right: piston velocity and acceleration.*
+*One crank revolution at 20 rpm, played in **real time** (3.00 s). Left: the SolidWorks
+parts moved by the computed kinematics. Top right: side view with frames N, C, R, the points
+A, G, B and their velocity vectors. Bottom right: slider velocity and acceleration.*
 
 ---
 
@@ -17,14 +16,12 @@ velocities of points A, G, B. Bottom right: piston velocity and acceleration.*
 
 I chose the slider-crank because the problems we worked through on it in class were some of my
 favorites. They turned a messy-looking linkage into clean equations, and I wanted to take that
-same math off the page and apply it to a real machine: the piston, rod and crankshaft of a
-single-cylinder engine.
+same math off the page and apply it to a model I built in SolidWorks.
 
-Technical reasons it is a good dynamics example: it is a **mixed planar mechanism**.
-The crank is in pure rotation, the piston is in pure translation, and the connecting rod
-does general plane motion that links them. It therefore uses almost every topic in
-rigid-body kinematics and kinetics: relative motion, instantaneous rotation, Newton-Euler
-equations, momentum, and energy.
+Technical reasons it is a good dynamics example: it is a **mixed planar mechanism**. The crank
+is in pure rotation about a fixed axis, the slider is in pure translation, and the connecting
+rod does general plane motion that links them. So it uses relative motion, instantaneous
+rotation, Newton-Euler equations, momentum and energy.
 
 ---
 
@@ -32,16 +29,25 @@ equations, momentum, and energy.
 
 ```
 cad/
-  build_cad.py                 parametric CAD (CadQuery); writes everything below
-  slider_crank_assembly.step   full assembly (open in Fusion 360 / SolidWorks / FreeCAD)
-  crankshaft.stl conrod.stl piston.stl wristpin.stl cylinder.stl
-  mass_properties.json         mass, centre of mass, inertia of each part (from the CAD)
+  solidworks/                  my SolidWorks files (open these to see the sketches and features)
+    cs_assem.SLDASM            assembly with mates and a rotary motor on the crank
+    cs_holder.SLDPRT           crank
+    cs_cyl.SLDPRT              crank pin
+    cs_arm.SLDPRT              connecting rod
+    cs_pin.SLDPRT              slider
+    cs_mechanism.SLDPRT        fixed base with the crank pivot
+    cs_wall.SLDPRT             fixed rail
+  cs_assem.STEP                the same assembly exported as STEP (what the code reads)
+  solidworks_mass_properties.json   Evaluate > Mass Properties output copied from SolidWorks
+  extract_geometry.py          STEP -> joint positions, frames, masses, inertias, meshes
+  model_parameters.json        the numbers the dynamics code uses (written by the script above)
+  meshes/                      one STL per part for the animation
 src/
-  slider_crank.py              kinematics, gas-pressure model, Newton-Euler kinetics, momentum
-  verify.py                    19 independent self-consistency checks (all pass)
+  slider_crank.py              kinematics, Newton-Euler kinetics, momentum and energy
+  verify.py                    28 independent checks (all pass)
   analyze.py                   generates the figures in results/
-  animate.py                   renders the CAD-based animation (GIF + MP4)
-results/                       figures, slider_crank.gif, slider_crank.mp4
+  animate.py                   renders the real-time animation from the CAD meshes
+results/                       figures, slider_crank.gif and slider_crank.mp4
 requirements.txt
 ```
 
@@ -49,134 +55,151 @@ requirements.txt
 
 ```bash
 pip install -r requirements.txt
-python cad/build_cad.py     # CAD + mass properties
-python src/verify.py        # checks (should end with "All checks passed.")
-python src/analyze.py       # figures
-python src/animate.py       # animation
+python cad/extract_geometry.py   # STEP -> model_parameters.json + meshes
+python src/verify.py             # should end with "All checks passed."
+python src/analyze.py            # figures
+python src/animate.py            # animation
 ```
 
 ---
 
 ## 3. The CAD model
 
-Built parametrically in CadQuery (OpenCascade) so the geometry, the dynamics, and the
-animation all use the same numbers. Open `cad/slider_crank_assembly.step` in any CAD tool.
+I modeled the mechanism in **SolidWorks** by following this tutorial:
+<https://youtu.be/xOYaHNrMbHw>. The `.SLDPRT` and `.SLDASM` files are in `cad/solidworks/`, so
+the sketches and features can be inspected there. The assembly is also exported as
+`cad/cs_assem.STEP`, which is what the Python code reads.
 
-| Part | Material | Mass |
-|---|---|---|
-| Crankshaft (single throw, 2 webs, 2 journals) | steel, 7850 kg/m³ | 1.126 kg |
-| Connecting rod (I-beam style shank) | steel | 0.520 kg |
-| Piston (cup-shaped) | aluminium, 2700 kg/m³ | 0.229 kg |
-| Wrist pin | steel | 0.182 kg |
+> **Student note (fill in before submitting):** *Say what you changed or chose yourself while
+> following the tutorial (dimensions, material, the 20 rpm motor speed, naming), or write "I followed
+> the tutorial's dimensions".*
 
-Key dimensions: crank radius r = 40 mm (stroke 80 mm), rod length l = 130 mm
-(rod ratio l/r = 3.25, so λ = r/l = 0.3077), bore 80 mm, compression ratio 10.
+| SolidWorks part | Role | Mass | Geometry |
+|---|---|---|---|
+| `cs_holder` | **crank** (moving) | 121.55 g | 50 mm between hole centers, 30 mm wide, 10 mm thick, Ø20 holes |
+| `cs_cyl` | crank pin (joins crank and rod) | 72.57 g | Ø20 × 30 mm |
+| `cs_arm` | **connecting rod** (moving) | 468.05 g | 200 mm between hole centers, 30 mm wide, 10 mm thick, Ø20 holes |
+| `cs_pin` | **slider** (moving) | 171.58 g | 40 × 40 × 10 mm plate with a Ø20 × 20 mm boss |
+| `cs_mechanism` | fixed base with the crank pivot | 250.76 g | fixed |
+| `cs_wall` | fixed rail (the slot the slider runs in) | 1478.40 g | 160 mm long, fixed |
 
-**Mass properties come from the CAD**, not from guesses: OpenCascade computes the
-volume, centre of mass and inertia tensor of each part. I validated those numbers two ways:
-(a) the wrist pin, a solid cylinder, matches the analytic formulas to 10 digits, and
-(b) all parts agree with an independent mesh-based calculation (trimesh) to within ~0.5 %.
+All parts are **Alloy Steel** (SolidWorks library, 7700 kg/m³). The names are the ones I used in
+SolidWorks, so note that the part called `cs_holder` is the crank and `cs_mechanism` is the fixed
+base. The assembly has a rotary motor on the crank, and I run the model at **20 rpm**
+(ω = 2.094 rad/s).
 
-Values used by the dynamics: rod mass m_r = 0.5197 kg, rod COM at a = 58.16 mm from
-the crankpin, rod inertia about its COM I_G = 9.62 x 10⁻⁴ kg m², reciprocating mass
-(piston + pin) m_p = 0.4114 kg, crank inertia about its axis I_c = 5.98 x 10⁻⁴ kg m².
+### How the CAD feeds the dynamics
+
+`cad/extract_geometry.py` reads the STEP file and:
+
+1. identifies each of the six solids by matching its volume to the SolidWorks Mass Properties report;
+2. finds the revolute-joint axes (the Ø20 cylinders), which are all parallel, so the mechanism is
+   planar, and locates the crank pivot **O**, the crank pin **A** and the slider pin **B**;
+3. finds the rail direction from the long axis of `cs_wall` and builds the planar frame used by
+   the code;
+4. computes mass, center of mass and inertia of every part and writes `cad/model_parameters.json`.
+
+Results read from the model: crank radius **r = 50 mm**, rod length **l = 200 mm**, rod ratio
+l/r = 4. The rail passes through the crank pivot (offset = 0.0000 mm), so this is an **in-line**
+slider-crank. The masses and principal moments of inertia computed from the STEP agree with the
+values SolidWorks reports to better than 0.003 % (checks 4 and 5 in section 8).
 
 ---
 
 ## 4. Frames and points of interest
 
-**Frames** (planar problem, z along the crankshaft axis, out of the page):
+**Frames** (planar problem, z along the joint axes, out of the page):
 
 | Frame | Origin | Orientation | Fixed to |
 |---|---|---|---|
-| **N** (inertial) | O, on the crank axis | n₁ along the cylinder axis, n₂ perpendicular | the engine block |
-| **C** | O | c₁ points from O to the crankpin A; angle θ from n₁ | the crankshaft |
-| **R** | A | r₁ points from A toward B; angle ψ = -φ from n₁ | the connecting rod |
-| **P** | B | p₁ = n₁ (no rotation) | the piston |
+| **N** (inertial) | O, on the crank pivot axis | n₁ along the rail toward the slider, n₂ = n₃ × n₁ | the base and rail |
+| **C** | O | c₁ points from O to the crank pin A, at angle θ from n₁ | the crank |
+| **R** | A | r₁ points from A to the slider pin B, at angle ψ from n₁ | the connecting rod |
+| **P** | B | p₁ = n₁ (no rotation) | the slider |
 
 **Points of interest**
 
 | Point | Where | Why it was chosen |
 |---|---|---|
-| **A** | crankpin centre | The hand-off between the crank (rotation about a fixed axis) and the rod. Its motion is known exactly (circle of radius r), so it is the starting point for all the rod kinematics, and the crankpin load is the force that the bearing and crank must carry. |
-| **G** | connecting-rod centre of mass | Newton's 2nd law (ΣF = m a_G) and the Euler equation (ΣM_G = I_G ψ̈) must be written about the COM, and the rod's momentum and kinetic energy are defined through it. |
-| **B** | wrist-pin centre | The rod/piston joint. It is constrained to the cylinder axis, so it gives the piston's position, velocity and acceleration, which is what drives engine design (inertia loads, side thrust, balancing). |
+| **A** | crank pin | The hand-off between the crank (rotation about a fixed axis) and the rod. Its motion is a known circle of radius r, so it is the starting point for all the rod kinematics, and the force at A is the load on the crank pin and motor. |
+| **G** | center of mass of the rod (its midpoint) | Newton's second law, ΣF = m a_G, and Euler's equation, ΣM_G = I_G ψ̈, are written about the center of mass. The rod's momentum and kinetic energy are also defined through G. |
+| **B** | slider pin | The rod/slider joint, constrained to the rail. It gives the slider's position, velocity and acceleration, which is the output of the mechanism. |
 
-(The assignment asks for at least 2 points; three were needed to cover the crank,
-the rod, and the piston.)
+I also use the center of mass of the crank body (point C, 34.3 mm from O) for its weight and
+momentum. The assignment asks for at least two points; three were needed to cover the crank,
+the rod and the slider.
 
 ---
 
 ## 5. Kinematics
 
-Let θ be the crank angle (θ = 0 at top dead centre), ω = θ̇, and λ = r/l. The rod and
-the crank are tied together by the geometric constraint that B stays on the cylinder axis:
+Let θ be the crank angle (measured from n₁ toward n₂, θ = 0 with the slider farthest from the
+pivot), ω = θ̇, λ = r/l, and e the rail's offset from the pivot (e = 0 here). The loop closes
+because B stays on the rail:
 
-$$l\sin\phi = r\sin\theta \quad\Rightarrow\quad \sin\phi = \lambda\sin\theta,\qquad \cos\phi=\sqrt{1-\lambda^2\sin^2\theta}$$
+$$r\sin\theta + l\sin\psi = e \quad\Rightarrow\quad \sin\psi=\frac{e-r\sin\theta}{l}$$
 
-The rod's absolute angle is ψ = -φ, so its unit vectors are
-**r₁** = (cos φ, -sin φ) and **r₂** = (sin φ, cos φ) in N.
+Differentiating the constraint gives the rod's angular velocity and acceleration:
 
-**Rod angular motion** (differentiate the constraint):
+$$\dot\psi=-\frac{r\,\omega\cos\theta}{l\cos\psi},\qquad
+\ddot\psi=\frac{-r\alpha\cos\theta+r\omega^{2}\sin\theta+l\sin\psi\,\dot\psi^{2}}{l\cos\psi}$$
 
-$$\dot\phi=\frac{\lambda\,\omega\cos\theta}{\cos\phi},\qquad
-\omega_{rod}=\dot\psi=-\dot\phi,\qquad
-\ddot\phi=\frac{\lambda(\alpha\cos\theta-\omega^2\sin\theta)}{\cos\phi}+\frac{\lambda\,\omega\cos\theta\,\sin\phi\,\dot\phi}{\cos^2\phi}$$
+**Point A** (rotation about O) and any point at distance d from A on the rod (G: d = 100 mm,
+B: d = l), using the rigid-body relative-motion formulas with **r₁** = (cos ψ, sin ψ) and
+**r₂** = (-sin ψ, cos ψ):
 
-**Point A** (rotation about O):
+$$\mathbf r_A=r(\cos\theta,\sin\theta),\quad \mathbf v_A=r\omega(-\sin\theta,\cos\theta),\quad
+\mathbf a_A=r\alpha(-\sin\theta,\cos\theta)-r\omega^2(\cos\theta,\sin\theta)$$
 
-$$\mathbf r_A = r(\cos\theta,\sin\theta),\quad \mathbf v_A = r\omega(-\sin\theta,\cos\theta),\quad
-\mathbf a_A = r\alpha(-\sin\theta,\cos\theta)-r\omega^2(\cos\theta,\sin\theta)$$
+$$\mathbf r=\mathbf r_A+d\,\mathbf r_1,\qquad
+\mathbf v=\mathbf v_A+\dot\psi\,d\,\mathbf r_2,\qquad
+\mathbf a=\mathbf a_A+\ddot\psi\,d\,\mathbf r_2-\dot\psi^2 d\,\mathbf r_1$$
 
-**Any point on the rod at distance d from A** (G: d = a, B: d = l), using the rigid-body
-relative-motion formulas with the rod's angular velocity ψ̇ and acceleration ψ̈:
+**Slider (point B)**, exact closed forms for the in-line case at constant ω, with
+cos φ = √(1 − λ² sin²θ):
 
-$$\mathbf r = \mathbf r_A + d\,\mathbf r_1,\qquad
-\mathbf v = \mathbf v_A + \dot\psi\,d\,\mathbf r_2,\qquad
-\mathbf a = \mathbf a_A + \ddot\psi\,d\,\mathbf r_2 - \dot\psi^2 d\,\mathbf r_1$$
+$$x_B=r\cos\theta+l\cos\phi,\qquad
+\dot x_B=-r\omega\left(\sin\theta+\frac{\lambda\sin2\theta}{2\cos\phi}\right)$$
 
-**Piston (point B)**, exact closed forms at constant ω:
+$$\ddot x_B=-r\omega^2\left(\cos\theta+\frac{\lambda\cos2\theta}{\cos\phi}+\frac{\lambda^3\sin^22\theta}{4\cos^3\phi}\right)$$
 
-$$x_B = r\cos\theta + l\cos\phi$$
+The textbook approximation ẍ_B ≈ -rω²(cos θ + λ cos 2θ) is within 0.66 % of the peak
+acceleration for this rod ratio (figure 1).
 
-$$\dot x_B = -r\omega\left(\sin\theta + \frac{\lambda\sin 2\theta}{2\cos\phi}\right)$$
-
-$$\ddot x_B = -r\omega^2\left(\cos\theta + \frac{\lambda\cos2\theta}{\cos\phi} + \frac{\lambda^3\sin^2 2\theta}{4\cos^3\phi}\right)$$
-
-The familiar textbook approximation ẍ_B ≈ -rω²(cos θ + λ cos 2θ) differs from the exact
-result by at most 1.2 % of the peak acceleration for this rod ratio (see figure 1).
-
-### Results at 3000 rpm (ω = 314.2 rad/s)
+### Results at 20 rpm
 
 | Quantity | Value |
 |---|---|
-| Piston stroke | 80 mm (x_B from 90 to 170 mm) |
-| Peak piston speed | 13.15 m/s (mean piston speed 8.0 m/s) |
-| Peak piston acceleration | 5163 m/s² (about 526 g) at TDC |
-| Max rod angle | 17.9° (= arcsin λ) |
-| Max rod angular velocity | 96.7 rad/s |
-| Max rod angular acceleration | 3.19 x 10⁴ rad/s² |
+| Slider stroke | 100 mm (x_B from 150 to 250 mm) |
+| Peak slider speed | 107.95 mm/s (near θ = 77° and 283°) |
+| Peak slider acceleration | 0.2742 m/s² at θ = 0 (+0.1645 m/s² at θ = 180°) |
+| Max rod angle | 14.48° (= arcsin λ) |
+| Max rod angular velocity | 0.5236 rad/s (= λω) |
+| Max rod angular acceleration | 1.133 rad/s² |
+| Peak speed of A, G, B | 104.7, 105.8, 108.0 mm/s |
 
-![Piston kinematics](results/01_piston_kinematics.png)
+![Slider kinematics](results/01_slider_kinematics.png)
 ![Rod angular motion](results/02_rod_angular_motion.png)
 ![Speeds of A, G, B](results/03_point_speeds.png)
-
-Design insight from the rod-ratio study (figure 7): a longer rod reduces the second-harmonic
-content of the piston acceleration and the rod's swing angle, at the cost of a taller engine.
-
-![Rod ratio study](results/07_rod_ratio_study.png)
 
 ---
 
 ## 6. Momentum and energy
 
-Linear momentum: **p**_rod = m_r **v**_G and **p**_piston = m_p **v**_B. Angular momentum about the
-fixed point O:
+Linear momentum is **p** = m **v** for the center of mass of each body. Angular momentum about the
+fixed pivot O:
 
-$$H_O^{rod}=\left(\mathbf r_G\times m_r\mathbf v_G\right)\cdot\hat z + I_G\dot\psi,\qquad
-H_O^{piston}=0\ (\text{B stays on the axis}),\qquad H_O^{crank}=I_c\,\omega$$
+$$H_O^{crank}=I_O\,\omega,\qquad
+H_O^{rod}=(\mathbf r_G\times m_r\mathbf v_G)\cdot\hat z+I_G\dot\psi,\qquad
+H_O^{slider}=(\mathbf r_B\times m_s\mathbf v_B)\cdot\hat z=0\ \text{(in-line case)}$$
 
-Kinetic energy: T = ½ m_r v_G² + ½ I_G ψ̇² + ½ m_p v_B² + ½ I_c ω².
+Kinetic energy: T = ½ I_O ω² + ½ m_r v_G² + ½ I_G ψ̇² + ½ m_s v_B². The inertial inputs are:
+crank body (crank + crank pin, treated as one rigid body) m_c = 194.12 g, I_O = 3.186 × 10⁻⁴ kg m²;
+rod m_r = 468.05 g, I_G = 1.708 × 10⁻³ kg m²; slider m_s = 171.58 g.
+
+At 20 rpm the angular momentum of the crank body is constant (6.67 × 10⁻⁴ kg m²/s), the total
+angular momentum about O varies between 0.34 and 3.45 × 10⁻³ kg m²/s, and the kinetic energy
+varies between 1.57 and 4.33 mJ.
 
 ![Momentum](results/04_momentum.png)
 
@@ -184,99 +207,115 @@ Kinetic energy: T = ½ m_r v_G² + ½ I_G ψ̇² + ½ m_p v_B² + ½ I_c ω².
 
 ## 7. Kinetics (Newton-Euler)
 
-With the crank at constant speed, the piston and rod are solved by Newton-Euler using the
-free-body diagrams below (frictionless joints, gravity neglected, which is small compared with the
-thousands of newtons of inertia and gas load here).
+The crank is driven at constant speed by the motor, so the unknowns are the joint forces and the
+motor torque. Free-body diagrams, with **A** = force of the crank pin on the rod, **B** = force of
+the slider on the rod and N = rail normal force on the slider:
 
-* Piston (translation only): m_p ẍ_B = F_gas - B_x, and 0 = N - B_y
-  (B = force of the piston/pin on the rod, N = cylinder-wall normal force).
-* Rod: ΣF = m_r **a**_G gives A_x + B_x = m_r a_Gx and A_y + B_y = m_r a_Gy; ΣM_G = I_G ψ̈ gives the
-  moment equation, with A = force of the crankpin on the rod. Together with the piston equations this is a
-  small linear system solved in closed form for A_x, A_y, B_y at every crank angle.
-* Crankshaft: the torque the crankshaft delivers to the load is
-  T_out = -(**r**_A × **A**)·ẑ.
+* **Slider:** m_s ẍ_B = F_load + m_s g_x - B_x and 0 = N - B_y + m_s g_y.
+* **Rod:** **A** + **B** + m_r **g** = m_r **a**_G and I_G ψ̈ = (**r**_A - **r**_G) × **A** + (**r**_B - **r**_G) × **B**.
+  Together with the slider equations this is a small linear system, solved in closed form at every θ.
+* **Crank (constant speed):** T_motor + **r**_C × m_c **g** - **r**_A × **A** = 0.
 
-**Gas force.** The cylinder pressure is a simplified, smoothed four-stroke Otto cycle (720°):
-intake at 0.9 atm, polytropic compression (γ = 1.35, compression ratio 10), combustion
-raising pressure by a factor of 3.5 around TDC (smoothed from 8° before to 25° after TDC),
-polytropic expansion (γ = 1.30), exhaust-valve opening 45° before BDC, exhaust at 1.1 atm. The
-force on the piston is F_gas = -(p - p_atm) A_p (crankcase side at atmospheric pressure).
-This is a modelling choice, not measured engine data. It gives a peak pressure of 47.6 bar
-at 16° after TDC, which is realistic for a naturally aspirated petrol engine.
+Frictionless joints, rigid bodies, planar motion. **Modeling choices I made that are not in the
+CAD** (the assumptions are listed in section 10 and can be changed in `load_params`):
+gravity acts in the plane of motion across the rail (rail horizontal, mechanism plane vertical),
+and there is no extra load on the slider.
 
-![Kinetics over a 4-stroke cycle](results/05_kinetics_cycle.png)
+| Quantity | 20 rpm (this project) | 600 rpm (comparison) |
+|---|---|---|
+| Peak motor torque | 0.180 N m | 3.02 N m |
+| ...of which inertia | 0.0032 N m (1.8 %) | 2.87 N m |
+| Peak crank-pin load \|A\| | 2.34 N | 146 N |
+| Peak rail normal force \|N\| | 4.00 N | 24.7 N |
+| Net motor work per revolution | 0 (conservative loading, verified) | 0 |
+
+**Observation:** at 20 rpm the accelerations are tiny (peak 0.27 m/s²), so almost all of the
+motor torque just holds up the weight of the links. Inertia only takes over above about
+**150 rpm**, because inertia torque grows with ω² while gravity torque does not (figure 7).
+
+![Motor torque](results/05_motor_torque.png)
 ![Reaction forces](results/06_reaction_forces.png)
-
-| Quantity (3000 rpm) | Value |
-|---|---|
-| Net work per cycle | 354 J |
-| Mean crankshaft torque | 28.2 N m |
-| Mean power | 8.8 kW |
-| Peak instantaneous torque | 366 N m (power stroke) |
-| Peak crankpin load \|A\| | 19.3 kN |
-| Peak wall side-thrust \|N\| | 2.13 kN (0.61 kN from inertia alone) |
-
-Observation: with **no combustion** the mean torque is exactly 0. Inertia forces store
-and return energy but do no net work, while all of the useful torque comes from the gas.
-The torque fluctuates by hundreds of N m within a cycle, which is the reason engines need a flywheel.
+![Speed sweep](results/07_speed_sweep.png)
 
 ---
 
 ## 8. Verification
 
-`python src/verify.py` runs 19 checks, all of which pass:
+`python src/verify.py` runs 28 checks, all of which pass:
 
 | Check | Max error |
 |---|---|
-| SymPy symbolic derivation of x_B, ẋ_B, ẍ_B, ψ̇, ψ̈ vs. the code | ~1e-14 (relative) |
-| Hand-derived closed forms (section 5) vs. general code | < 1e-12 |
-| B stays on the cylinder axis (y_B = 0, ẏ_B = 0, ÿ_B = 0) | ~1e-15 |
-| Velocity/acceleration of G and B vs. finite differences of position | ~1e-9 |
-| **Work-energy**: T_out ω = F_gas ẋ_B - dT/dt | ~8e-10 |
-| **Angular momentum**: dH_O/dt = T_ext + x_B N | ~9e-10 |
-| Cycle work: ∫T_out dθ = ∫F_gas dx | ~3e-16 |
+| 1. Rail passes through the crank pivot (offset) | 2 × 10⁻¹³ m |
+| 2-3. The pose saved in the STEP file satisfies the loop constraint | < 10⁻¹⁶ |
+| 4. Mass of all 6 parts, STEP vs. SolidWorks Mass Properties | 2 × 10⁻⁵ (relative) |
+| 5. Principal inertias of all 6 parts, STEP vs. SolidWorks | 3 × 10⁻⁷ (relative) |
+| 6. Rod center of mass is at its midpoint | 10⁻¹³ m |
+| 7-10. SymPy symbolic derivation of position, velocity and acceleration of C, A, G, B and the rod's ψ, ψ̇, ψ̈ vs. the code (in-line, and with a made-up 20 mm offset to test the general formulas) | ~10⁻¹⁵ |
+| 11-14. Hand-derived closed forms for the slider; slider stays on the rail | < 10⁻⁹ |
+| 15-20. Velocity and acceleration of C, G, B vs. finite differences of position | ~10⁻¹⁰ |
+| 21-28. **Work-energy**, **angular momentum about O**, net work per revolution and torque decomposition, each at 20 and 600 rpm (with a 5 N test load on the slider) | work-energy ~10⁻⁹, angular momentum ~10⁻¹⁰ |
 
-The work-energy and angular-momentum checks are the important ones. They test the force
-solution *independently* of the kinematics, so an error in a sign or a moment arm in the
-Newton-Euler equations would show up there.
-
----
-
-## 9. Assumptions and limitations
-
-* Rigid bodies, planar motion, frictionless pin joints, constant crank speed, gravity neglected.
-* The crank is treated as balanced about its axis (no counterweights modelled), so it adds
-  inertia I_c but no shaking force.
-* The pressure curve is an idealised model, not measured data, and there is no valve dynamics,
-  blow-by, or friction.
-* Piston side thrust assumes the wall reaction acts through B (frictionless piston); piston slap
-  and tilt are not modelled.
-* The animation shows one revolution in slow motion; the motion itself is the exact kinematic solution.
+The kinetics checks are the important ones. They test the force solution independently of the
+kinematics, so a sign error or a wrong moment arm in the Newton-Euler equations would show up.
 
 ---
 
-## 10. AI tools used
+## 9. Changing the assumptions
+
+The default model is in `src/slider_crank.py`. To try other conditions, change the inputs of
+`run_revolution(rpm, g_vec, F_load)`:
+
+* **Gravity along the rail** (rail vertical): `g_vec=(+9.81, 0)` or `(-9.81, 0)`, depending on which
+  way n₁ points.
+* **Mechanism lying flat** (gravity out of the plane): `g_vec=(0, 0)`.
+* **A load on the slider**, such as a spring or a pushed object: set `F_load` in newtons along n₁.
+
+---
+
+## 10. Assumptions and limitations
+
+* Rigid bodies, planar motion, frictionless pin joints, constant crank speed (the motor holds 20 rpm).
+* **Gravity direction and the slider load are my assumptions**, not taken from the SolidWorks
+  motion study (default: rail horizontal, plane vertical, no load). They affect the forces and the
+  torque, not the kinematics or the animation.
+* The crank pin (`cs_cyl`) is treated as fixed to the crank, so its mass is added to the crank body.
+  If it were fixed to the rod instead, the mass would move to the rod and the torque would change
+  slightly.
+* Out-of-plane effects are ignored: the parts sit on different layers along the joint axis, which
+  produces small tilting moments that a planar model does not capture.
+* Density is 7700 kg/m³ (SolidWorks Alloy Steel); the code's masses match SolidWorks Mass Properties.
+* The animation shows exactly one revolution, repeated, with parts moved by the exact kinematic
+  solution. It is not a collision or contact simulation.
+
+---
+
+## 11. AI tools used
 
 Per the assignment, the use of AI is declared here.
 
-* **Tool:** Claude (Anthropic), Sonnet 5.5 model, used in an agentic chat session
-  (it wrote and ran code in a sandbox).
-* **How I prompted it:** I pasted the full project assignment text and asked it to complete the
-  project. When asked, I made the following decisions myself: **the system (slider-crank / engine
-  piston)** and **the tool (Python)**.
-* **What the AI produced:** the parametric CAD script, the kinematics/kinetics code, the
-  verification checks, the figures, the animation, and a draft of this README. It also chose
-  default numerical values (dimensions, 3000 rpm, the idealised Otto-cycle pressure model),
-  which are listed in sections 3 and 7.
-* **How the output was checked:** the CAD mass properties were cross-checked against analytic
-  formulas and a second library, and the dynamics were checked symbolically (SymPy), by finite
-  differences, and by independent energy and momentum balances (section 8).
+* **Tool:** Claude (Anthropic), Sonnet 5.5, used in an agentic chat session that could write and
+  run code and read files.
+* **What I did myself:** I picked the system (a slider-crank), chose the language for the
+  simulation (Python), built the CAD in SolidWorks by following the tutorial linked in section 3,
+  assigned the material, ran Mass Properties, and set the motor speed to 20 rpm.
+* **How I prompted it:** I pasted the full assignment and asked it to complete the project. I then
+  chose the system and the tool when asked. After seeing that the AI-generated CAD (a single-cylinder
+  engine) opened as plain solid bodies without sketches in SolidWorks, I decided to model the CAD
+  myself and asked it to redo the repository around my files. I sent my SolidWorks files, a STEP export
+  and the Mass Properties of each part, and told it the motor speed.
+* **What the AI produced:** the code that reads the STEP file and extracts the geometry, the
+  kinematics and Newton-Euler code, the verification checks, the figures, the animation and a draft
+  of this README. It also made some modeling choices (gravity direction, the zero slider load, the
+  600 rpm comparison, lumping the crank pin into the crank), which are listed in sections 7 and 10.
+* **How the output was checked:** the CAD parameters computed from the STEP file were compared with
+  the Mass Properties that SolidWorks reported, and the dynamics were checked symbolically (SymPy), by
+  finite differences and by independent energy and momentum balances (section 8).
 
-> **Student note (fill in before submitting):** *Add anything you changed or decided yourself
-> (e.g. different dimensions or rpm, what you checked, what you learned from the project).*
+> **Student note (fill in before submitting):** *Add anything you learned or found surprising, such
+> as how small the inertia forces are at 20 rpm, or what you would model next.*
 
 ---
 
-## 11. Requirements
+## 12. Requirements
 
-Python 3.10+; see `requirements.txt` (NumPy, SciPy, SymPy, Matplotlib, trimesh, ImageIO, CadQuery).
+Python 3.10+; see `requirements.txt` (NumPy, SymPy, Matplotlib, trimesh, ImageIO, CadQuery).

@@ -1,0 +1,12 @@
+{
+  "_comment": "Values read from SolidWorks Evaluate > Mass Properties for each part (material: Alloy Steel, density 0.0077 g/mm^3 = 7700 kg/m^3; SolidWorks displays it rounded as 0.01). Units: mm, grams, g*mm^2. Moments are about the centre of mass, aligned with each part's own coordinate system. Used only as an independent cross-check of the STEP geometry (see src/verify.py).",
+  "density_g_per_mm3": 0.0077,
+  "parts": {
+    "cs_pin":       {"role": "slider",          "mass_g": 171.58,  "volume_mm3": 22283.19,  "com_mm": [9.23, 0.0, 0.0],     "Lxx": 35272.36,   "Lyy": 28091.73,   "Lzz": 28091.73},
+    "cs_arm":       {"role": "connecting rod",  "mass_g": 468.05,  "volume_mm3": 60785.40,  "com_mm": [0.0, -100.0, 0.0],   "Lxx": 1708129.79, "Lyy": 40402.46,   "Lzz": 1675528.12},
+    "cs_holder":    {"role": "crank",           "mass_g": 121.55,  "volume_mm3": 15785.40,  "com_mm": [0.0, -25.0, 0.0],    "Lxx": 57533.86,   "Lyy": 11527.46,   "Lzz": 48032.19},
+    "cs_cyl":       {"role": "crank-rod pin",   "mass_g": 72.57,   "volume_mm3": 9424.78,   "com_mm": [0.0, 0.0, 0.0],      "Lxx": 3628.54,    "Lyy": 7257.08,    "Lzz": 7257.08},
+    "cs_mechanism": {"role": "fixed base",      "mass_g": 250.76,  "volume_mm3": 32566.37,  "com_mm": [7.89, 0.0, 28.13],   "Lxx": 107131.36,  "Lyy": 77235.05,   "Lzz": 54065.49, "Lxz": 8616.47},
+    "cs_wall":      {"role": "fixed rail",      "mass_g": 1478.40, "volume_mm3": 192000.00, "com_mm": [0.0, 8.33, 40.0],    "Lxx": 1030773.33, "Lyy": 4139520.00, "Lzz": 3199093.33}
+  }
+}
