@@ -91,12 +91,12 @@ base. The assembly has a rotary motor on the crank, and I run the model at **20 
 
 `cad/extract_geometry.py` reads the STEP file and:
 
-1. identifies each of the six solids by matching its volume to the SolidWorks Mass Properties report;
-2. finds the revolute-joint axes (the Ø20 cylinders), which are all parallel, so the mechanism is
+1. Identifies each of the six solids by matching its volume to the SolidWorks Mass Properties report;
+2. Finds the revolute-joint axes (the Ø20 cylinders), which are all parallel, so the mechanism is
    planar, and locates the crank pivot **O**, the crank pin **A** and the slider pin **B**;
-3. finds the rail direction from the long axis of `cs_wall` and builds the planar frame used by
+3. Finds the rail direction from the long axis of `cs_wall` and builds the planar frame used by
    the code;
-4. computes mass, center of mass and inertia of every part and writes `cad/model_parameters.json`.
+4. Computes mass, center of mass, and inertia of every part and writes `cad/model_parameters.json`.
 
 Results read from the model: crank radius **r = 50 mm**, rod length **l = 200 mm**, rod ratio
 l/r = 4. The rail passes through the crank pivot (offset = 0.0000 mm), so this is an **in-line**
@@ -163,7 +163,7 @@ $$x_B=r\cos\theta+l\cos\phi,\qquad
 $$\ddot x_B=-r\omega^2\left(\cos\theta+\frac{\lambda\cos2\theta}{\cos\phi}+\frac{\lambda^3\sin^22\theta}{4\cos^3\phi}\right)$$
 
 The textbook approximation ẍ_B ≈ -rω²(cos θ + λ cos 2θ) is within 0.66 % of the peak
-acceleration for this rod ratio (figure 1).
+acceleration for this rod ratio (Figure 1).
 
 ### Results at 20 rpm
 
@@ -196,7 +196,7 @@ Kinetic energy: T = ½ I_O ω² + ½ m_r v_G² + ½ I_G ψ̇² + ½ m_s v_B². T
 crank body (crank + crank pin, treated as one rigid body) m_c = 194.12 g, I_O = 3.186 × 10⁻⁴ kg m²;
 rod m_r = 468.05 g, I_G = 1.708 × 10⁻³ kg m²; slider m_s = 171.58 g.
 
-At 20 rpm the angular momentum of the crank body is constant (6.67 × 10⁻⁴ kg m²/s), the total
+At 20 rpm, the angular momentum of the crank body is constant (6.67 × 10⁻⁴ kg m²/s), the total
 angular momentum about O varies between 0.34 and 3.45 × 10⁻³ kg m²/s, and the kinetic energy
 varies between 1.57 and 4.33 mJ.
 
@@ -208,11 +208,11 @@ varies between 1.57 and 4.33 mJ.
 
 The crank is driven at constant speed by the motor, so the unknowns are the joint forces and the
 motor torque. Free-body diagrams, with **A** = force of the crank pin on the rod, **B** = force of
-the slider on the rod and N = rail normal force on the slider:
+the slider on the rod, and N = rail normal force on the slider:
 
 * **Slider:** m_s ẍ_B = F_load + m_s g_x - B_x and 0 = N - B_y + m_s g_y.
 * **Rod:** **A** + **B** + m_r **g** = m_r **a**_G and I_G ψ̈ = (**r**_A - **r**_G) × **A** + (**r**_B - **r**_G) × **B**.
-  Together with the slider equations this is a small linear system, solved in closed form at every θ.
+  Together with the slider equations, this is a small linear system, solved in closed form at every θ.
 * **Crank (constant speed):** T_motor + **r**_C × m_c **g** - **r**_A × **A** = 0.
 
 Frictionless joints, rigid bodies, planar motion. **Modeling choices I made that are not in the
@@ -228,7 +228,7 @@ and there is no extra load on the slider.
 | Peak rail normal force \|N\| | 4.00 N | 24.7 N |
 | Net motor work per revolution | 0 (conservative loading, verified) | 0 |
 
-**Observation:** at 20 rpm the accelerations are tiny (peak 0.27 m/s²), so almost all of the
+**Observation:** At 20 rpm, the accelerations are tiny (peak 0.27 m/s²), so almost all of the
 motor torque just holds up the weight of the links. Inertia only takes over above about
 **150 rpm**, because inertia torque grows with ω² while gravity torque does not (figure 7).
 
@@ -249,7 +249,7 @@ motor torque just holds up the weight of the links. Inertia only takes over abov
 | 4. Mass of all 6 parts, STEP vs. SolidWorks Mass Properties | 2 × 10⁻⁵ (relative) |
 | 5. Principal inertias of all 6 parts, STEP vs. SolidWorks | 3 × 10⁻⁷ (relative) |
 | 6. Rod center of mass is at its midpoint | 10⁻¹³ m |
-| 7-10. SymPy symbolic derivation of position, velocity and acceleration of C, A, G, B and the rod's ψ, ψ̇, ψ̈ vs. the code (in-line, and with a made-up 20 mm offset to test the general formulas) | ~10⁻¹⁵ |
+| 7-10. SymPy symbolic derivation of position, velocity, and acceleration of C, A, G, B and the rod's ψ, ψ̇, ψ̈ vs. the code (in-line, and with a made-up 20 mm offset to test the general formulas) | ~10⁻¹⁵ |
 | 11-14. Hand-derived closed forms for the slider; slider stays on the rail | < 10⁻⁹ |
 | 15-20. Velocity and acceleration of C, G, B vs. finite differences of position | ~10⁻¹⁰ |
 | 21-28. **Work-energy**, **angular momentum about O**, net work per revolution and torque decomposition, each at 20 and 600 rpm (with a 5 N test load on the slider) | work-energy ~10⁻⁹, angular momentum ~10⁻¹⁰ |
@@ -301,7 +301,7 @@ Per the assignment, the use of AI is declared here.
   chose the system and the tool when asked. I decided to model the CAD myself and asked it to create the repository
   around my files. I sent my SolidWorks files, a STEP export, and the Mass Properties of each part, and told it the motor speed.
 * **What the AI produced:** The code that reads the STEP file and extracts the geometry, the
-  kinematics and Newton-Euler code, the verification checks, the figures, the animation and a draft
+  kinematics and Newton-Euler code, the verification checks, the figures, the animation, and a draft
   of this README. It also made some modeling choices (gravity direction, the zero slider load, the
   600 rpm comparison, lumping the crank pin into the crank), which are listed in sections 7 and 10.
 * **How the output was checked:** The CAD parameters computed from the STEP file were compared with
