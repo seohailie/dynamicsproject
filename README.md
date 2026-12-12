@@ -70,9 +70,8 @@ I modeled the mechanism in **SolidWorks** by following this tutorial:
 the sketches and features can be inspected there. The assembly is also exported as
 `cad/cs_assem.STEP`, which is what the Python code reads.
 
-> **Student note (fill in before submitting):** *Say what you changed or chose yourself while
-> following the tutorial (dimensions, material, the 20 rpm motor speed, naming), or write "I followed
-> the tutorial's dimensions".*
+I followed the tutorial's dimensions for every part. The settings I chose myself were the material
+(Alloy Steel for all parts) and the crank speed (20 rpm).
 
 | SolidWorks part | Role | Mass | Geometry |
 |---|---|---|---|
@@ -311,8 +310,8 @@ Per the assignment, the use of AI is declared here.
   the Mass Properties that SolidWorks reported, and the dynamics were checked symbolically (SymPy), by
   finite differences and by independent energy and momentum balances (section 8).
 
-> **Student note (fill in before submitting):** *Add anything you learned or found surprising, such
-> as how small the inertia forces are at 20 rpm, or what you would model next.*
+> **Student note (fill in before submitting):** *Write in your own words what you took away from the
+> project, or what you would model next. Delete this block if you have nothing to add.*
 
 ---
 
