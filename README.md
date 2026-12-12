@@ -1,8 +1,8 @@
 # Slider-Crank Mechanism: Rigid-Body Dynamics of a SolidWorks Model
 
-Dynamics project (option in place of Quiz 2). The system is a **slider-crank**: a crank
-turned by a motor, a connecting rod, and a slider that moves along a straight rail. It is
-the same linkage that sits inside piston engines, compressors and pumps.
+The system is a **slider-crank**: a crank turned by a motor, a connecting rod, 
+and a slider that moves along a straight rail. It is the same linkage that sits 
+inside piston engines, compressors, and pumps.
 
 ![Real-time animation of the slider-crank, driven by the SolidWorks parts](results/slider_crank.gif)
 
