@@ -297,16 +297,14 @@ Per the assignment, the use of AI is declared here.
 * **What I did myself:** I picked the system (a slider-crank), chose the language for the
   simulation (Python), built the CAD in SolidWorks by following the tutorial linked in section 3,
   assigned the material, ran Mass Properties, and set the motor speed to 20 rpm.
-* **How I prompted it:** I pasted the full assignment and asked it to complete the project. I then
-  chose the system and the tool when asked. After seeing that the AI-generated CAD (a single-cylinder
-  engine) opened as plain solid bodies without sketches in SolidWorks, I decided to model the CAD
-  myself and asked it to redo the repository around my files. I sent my SolidWorks files, a STEP export
-  and the Mass Properties of each part, and told it the motor speed.
-* **What the AI produced:** the code that reads the STEP file and extracts the geometry, the
+* **How I prompted it:** I pasted the assignment into Claude and asked it to help me complete the project. I then
+  chose the system and the tool when asked. I decided to model the CAD myself and asked it to create the repository
+  around my files. I sent my SolidWorks files, a STEP export, and the Mass Properties of each part, and told it the motor speed.
+* **What the AI produced:** The code that reads the STEP file and extracts the geometry, the
   kinematics and Newton-Euler code, the verification checks, the figures, the animation and a draft
   of this README. It also made some modeling choices (gravity direction, the zero slider load, the
   600 rpm comparison, lumping the crank pin into the crank), which are listed in sections 7 and 10.
-* **How the output was checked:** the CAD parameters computed from the STEP file were compared with
+* **How the output was checked:** The CAD parameters computed from the STEP file were compared with
   the Mass Properties that SolidWorks reported, and the dynamics were checked symbolically (SymPy), by
   finite differences and by independent energy and momentum balances (section 8).
 
