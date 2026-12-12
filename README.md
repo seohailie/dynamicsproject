@@ -310,9 +310,6 @@ Per the assignment, the use of AI is declared here.
   the Mass Properties that SolidWorks reported, and the dynamics were checked symbolically (SymPy), by
   finite differences and by independent energy and momentum balances (section 8).
 
-> **Student note (fill in before submitting):** *Write in your own words what you took away from the
-> project, or what you would model next. Delete this block if you have nothing to add.*
-
 ---
 
 ## 12. Requirements
